@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TELEPOSTA HARDWARE INVENTORY CMS</title>
+    <style>
+        /* Industrial High-Contrast Core Styling System */
+        :root[data-theme="dark"] {
+            --bg-main: #0f172a; --card-bg: #1e293b; --border-color: #334155;
+            --text-primary: #f8fafc; --text-secondary: #94a3b8; --accent-steel: #38bdf8;
+            --btn-bg: #0284c7; --btn-hover: #0369a1; --panel-indicator: #0c4a6e;
+            --metric-good: #16a34a; --metric-warn: #ca8a04; --metric-danger: #dc2626;
+        }
+        :root[data-theme="light"] {
+            --bg-main: #f1f5f9; --card-bg: #ffffff; --border-color: #cbd5e1;
+            --text-primary: #0f172a; --text-secondary: #475569; --accent-steel: #0284c7;
+            --btn-bg: #0f172a; --btn-hover: #1e293b; --panel-indicator: #e2e8f0;
+            --metric-good: #22c55e; --metric-warn: #eab308; --metric-danger: #ef4444;
+        }
+
+        body { font-family: 'Courier New', Courier, monospace; margin: 0; padding: 15px; background: var(--bg-main); color: var(--text-primary); transition: background 0.2s, color 0.2s; font-size: 13px; }
+        .container { max-width: 1400px; margin: 0 auto; }
+        
+        /* Gateway Gate Lock Curtain Screen */
+        .auth-overlay { position: fixed; top:0; left:0; width:100%; height:100%; background: #0b0f19; z-index: 9999; display: flex; align-items: center; justify-content: center; padding: 20px; box-sizing: border-box; }
+        .auth-panel { background: #1e293b; border: 2px solid #38bdf8; padding: 30px; border-radius: 6px; text-align: center; max-width: 400px; width: 100%; box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
+        .auth-title { color: #38bdf8; font-size: 16px; font-weight: bold; text-transform: uppercase; margin-bottom: 20px; letter-spacing: 1px; }
+        .auth-input { width: 100%; padding: 12px; background: #0f172a; border: 1px solid #334155; color: #fff; font-size: 18px; text-align: center; border-radius: 4px; font-family: inherit; margin-bottom: 15px; box-sizing: border-box; }
+        .auth-input:focus { border-color: #38bdf8; outline: none; }
+        .auth-btn { width: 100%; padding: 12px; background: #38bdf8; border: none; color: #0f172a; font-size: 14px; font-weight: bold; text-transform: uppercase; border-radius: 4px; cursor: pointer; font-family: inherit; }
+        .auth-btn:hover { background: #0ea5e9; }
+
+        /* Master Control Panels */
+        h2 { border-bottom: 2px solid var(--accent-steel); padding-bottom: 8px; margin: 0 0 15px 0; display: flex; justify-content: space-between; align-items: center; font-size: 18px; letter-spacing: 1px; }
+        .control-ribbon { display: flex; gap: 8px; align-items: center; }
+        .btn-ui { padding: 6px 12px; font-weight: bold; background: var(--card-bg); border: 1px solid var(--border-color); color: var(--text-primary); cursor: pointer; border-radius: 4px; font-family: inherit; font-size: 11px; }
+        .btn-ui:hover { border-color: var(--accent-steel); }
+
+        /* KPI Telemetry Panels */
+        .dash-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 15px; }
+        .dash-card { background: var(--card-bg); padding: 12px; border-radius: 4px; border: 1px solid var(--border-color); border-left: 4px solid var(--accent-steel); }
+        .dash-card.good { border-left-color: var(--metric-good); }
+        .dash-card.warn { border-left-color: var(--metric-warn); }
+        .dash-card.danger { border-left-color: var(--metric-danger); }
+        .dash-title { font-size: 10px; font-weight: bold; text-transform: uppercase; color: var(--text-secondary); }
+        .dash-val { font-size: 20px; font-weight: bold; margin-top: 4px; color: var(--text-primary); }
+
+        /* Industrial Grid Node Forms */
+        .form-card { background: var(--card-bg); padding: 15px; border-radius: 4px; border: 1px solid var(--border-color); margin-bottom: 15px; }
+        .section-header { font-size: 11px; font-weight: bold; margin: 12px 0 8px 0; color: var(--accent-steel); text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px dashed var(--border-color); padding-bottom: 2px; }
+        
+        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 8px; }
+        .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 8px; }
+        .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 8px; }
+        
+        .form-group { display: flex; flex-direction: column; }
+        label { font-size: 10px; font-weight: bold; text-transform: uppercase; margin-bottom: 4px; color: var(--text-secondary); }
+        input, select { padding: 8px 12px; border: 1px solid var(--border-color); border-radius: 4px; font-size: 13px; background: var(--bg-main); color: var(--text-primary); font-family: inherit; box-sizing: border-box; }
+        input:focus, select:focus { border-color: var(--accent-steel); outline: none; }
+        
+        .sticky-indicator { background: var(--panel-indicator); border: 1px dashed var(--accent-steel); padding: 8px 12px; border-radius: 4px; font-size: 11px; margin-bottom: 12px; display: none; font-weight: bold; }
+        
+        /* Master Transaction Buttons */
+        .btn-add { padding: 10px 16px; border: none; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 12px; font-family: inherit; }
+        .btn-primary { background: var(--metric-good); color: #fff; } .btn-primary:hover { opacity: 0.9; }
+        .btn-loop { background: var(--btn-bg); color: #fff; } .btn-loop:hover { background: var(--btn-hover); }
+        .btn-user-loop { background: #6366f1; color: #fff; }
+        .btn-clear-room { background: #475569; color: #fff; display: none; }
+        .btn-reset { background: var(--metric-danger); color: white; font-size: 11px; padding: 4px 8px; border-radius: 3px; cursor: pointer; border: none; }
+        
+        /* Printable Optimized Layout */
+        .table-card { background: var(--card-bg); border-radius: 4px; border: 1px solid var(--border-color); overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; text-align: left; }
+        th { background: var(--panel-indicator); color: var(--text-primary); padding: 10px; font-size: 10px; text-transform: uppercase; border-bottom: 1px solid var(--border-color); }
+        td { padding: 10px; border-bottom: 1px solid var(--border-color); color: var(--text-secondary); }
+        tr:hover td { color: var(--text-primary); background: rgba(255,255,255,0.02); }
+        
+        .badge { padding: 2px 5px; border-radius: 3px; font-size: 9px; font-weight: bold; color: white; text-transform: uppercase; }
+        .good { background: var(--metric-good); } .maint { background: var(--metric-warn); color: #000; } .fail { background: var(--metric-danger); }
+
+        /* Responsive Mobile Layout Override Architecture */
+        @media (max-width: 768px) {
+            .grid-3, .grid-4, .grid-5 { grid-template-columns: 1fr !important; gap: 8px; }
+            .dash-bar { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+            h2 { flex-direction: column; gap: 10px; align-items: flex-start; }
+            .control-ribbon { width: 100%; justify-content: space-between; }
+            body { padding: 8px; }
+            .btn-add { width: 100%; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- GATEWAY AUTHORIZATION TERMINAL CURTAIN OVERLAY -->
+<div id="auth-overlay" class="auth-overlay">
+    <div class="auth-panel">
+        <div class="auth-title">⚠️ SYSTEM LOCKED — IDENTITY SECURITY CHECK</div>
+        <input type="password" id="clearanceInput" class="auth-input" placeholder="ENTER 4-DIGIT ADMIN PIN" maxlength="6">
+        <button type="button" class="auth-btn" onclick="evaluateClearancePIN()">VERIFY SECURE CREDENTIALS</button>
+    </div>
+</div>
+
+<div class="container">
+    <h2>
+        <span>🔧 TELEPOSTA HARDWARE INVENTORY CMS</span>
+        <div class="control-ribbon">
+            <button type="button" class="btn-ui" onclick="toggleThemeEngine()">🌓 TOGGLE VIEWMODE</button>
+            <button type="button" class="btn-ui" style="border-color:var(--metric-danger);" onclick="wipeSystemCache()">⚠️ WIPE SESSION</button>
+        </div>
+    </h2>
+
+    <!-- REAL-TIME TELEMETRY KPI MONITOR -->
+    <div class="dash-bar">
+        <div class="dash-card"><span class="dash-title">Hardware Items Tracked</span><span id="dash-total" class="dash-val">0</span></div>
+        <div class="dash-card good"><span class="dash-title">Good Condition</span><span id="dash-good" class="dash-val">0</span></div>
+        <div class="dash-card warn"><span class="dash-title">Need Maintenance</span><span id="dash-maint" class="dash-val">0</span></div>
+        <div class="dash-card danger"><span class="dash-title">Non-Operational</span><span id="dash-fail" class="dash-val">0</span></div>
+    </div>
+    
+    <!-- MASTER DATA LOGGING FORM PANEL -->
+    <div class="form-card">
+        <div id="room-lock-notice" class="sticky-indicator">⚙️ PARSING MATRIX: Location Context Frozen for Fast Processing.</div>
+
+        <form id="asset-form">
+            <div class="section-header">📍 Node Coordinate Matrix</div>
+            <div class="grid-4">
+                <div class="form-group">
+                    <label for="org">Organization Node</label>
+                    <select id="org" required>
+                        <option value="MITI">MITI (Trade Hub)</option>
+                        <option value="ICT">ICT Core Infrastructure</option>
+                        <option value="Posta">Posta Logistics</option>
+                    </select>
+                </div>
+                <div class="form-group"><label for="floor">Floor Level</label><input type="text" id="floor" placeholder="e.g., 12" required></div>
+                <div class="form-group"><label for="room">Office Cell Identification</label><input type="text" id="room" placeholder="e.g., Rm 1204" required></div>
+                <div class="form-group"><label for="user">Assigned Operator Name</label><input type="text" id="user" placeholder="e.g., John Doe" required></div>
+            </div>
+
+            <div class="section-header">💻 Compute Engine Profile</div>
+            <div class="grid-4">
+                <div class="form-group">
+                    <label for="pcType">Hardware Profile Variant</label>
+                    <select id="pcType">
+                        <option value="Desktop Block">Desktop Block</option>
+                        <option value="Laptop Node">Laptop Node</option>
+                        <option value="Standalone Monitor">Standalone Monitor</option>
+                        <option value="Server Cluster Unit">Server Cluster Unit</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="pcMakeModel">Compute Host Make & Model</label>
+                    <input type="text" id="pcMakeModel" list="pc-suggestions" placeholder="Type or Select Model Line" required>
+                    <datalist id="pc-suggestions">
+                        <option value="HP ProDesk 600 G6 Microtower"></option>
+                        <option value="HP Compaq LE1901wl FormFactor"></option>
+                        <option value="HP EliteBook 840 G8 Notebook"></option>
+                        <option value="Dell OptiPlex 5090 Business Tower"></option>
+                        <option value="Dell Latitude 5420 Enterprise"></option>
+                        <option value="Lenovo ThinkCentre M70q Tiny"></option>
+                        <option value="Lenovo ThinkPad L14 Generation 2"></option>
+                    </datalist>
+                </div>
+                <div class="form-group">
+                    <label for="pcHardwareProfile">System Architecture Bundle</label>
+                    <select id="pcHardwareProfile">
+                        <option value="Core i5 / 16GB RAM / 512GB SSD / Windows 11 Pro">i5, 16GB, 512GB, Win11</option>
+                        <option value="Core i7 / 16GB RAM / 1TB SSD / Windows 11 Pro">i7, 16GB, 1TB, Win11</option>
+                        <option value="Core i5 / 8GB RAM / 256GB SSD / Windows 10 Pro">i5, 8GB, 256GB, Win10</option>
+                        <option value="Core i3 / 8GB RAM / 256GB SSD / Windows 10 Pro">i3, 8GB, 256GB, Win10</option>
+                        <option value="Legacy Hardware Layer / Hardware Manual Check">Legacy Hardware Mapping</option>
+                    </select>
+                </div>
+                <div class="form-group"><label for="serial">Chassis Serial Registry</label><input type="text" id="serial" placeholder="Scan System Barcode / S/N" required></div>
+            </div>
+
+            <div class="grid-3">
+                <div class="form-group">
+                    <label for="monitorModel">Visual Monitor Display Unit</label>
+                    <input type="text" id="monitorModel" list="monitor-suggestions" placeholder="Type Display Model" required>
+                    <datalist id="monitor-suggestions">
+                        <option value="HP Compaq LE1901wl Display"></option>
+                        <option value="HP EliteDisplay E243 23.8-Inch"></option>
+                        <option value="Dell P2419H Professional 24-Inch"></option>
+                        <option value="Lenovo ThinkVision T24i Business"></option>
+                        <option value="N/A - Integrated Display Panel"></option>
+                    </datalist>
+                </div>
+                <div class="form-group"><label for="monitorSerial">Display Module Serial</label><input type="text" id="monitorSerial" placeholder="Scan Display Barcode" required></div>
+                <div class="form-group">
+                    <label for="pcStatus">Computer System Condition</label>
+                    <select id="pcStatus">
+                        <option value="Good Condition">Good Condition</option>
+                        <option value="Need Maintenance">Need Maintenance</option>
+                        <option value="Not Operational">Not Operational</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="section-header">⌨️ Local Peripherals & Infrastructure Terminals</div>
+            <div class="grid-4">
+                <div class="form-group">
+                    <label for="kbModel">Wired Input Keyboard</label>
+                    <input type="text" id="kbModel" list="kbd-suggestions" value="HP USB Wired Keyboard Standard">
+                    <datalist id="kbd-suggestions"><option value="HP USB Wired Keyboard Standard"><option value="Dell KB216 Wired Keyboard"><option value="Logitech K120 Business Mechanical"></datalist>
+                </div>
+                <div class="form-group">
+                    <label for="mouseModel">Optical Tracking System</label>
+                    <input type="text" id="mouseModel" list="mouse-suggestions" value="HP USB Optical Mouse Entry">
+                    <datalist id="mouse-suggestions"><option value="HP USB Optical Mouse Entry"><option value="Dell MS116 Optical Engine"><option value="Logitech M100 Workstation Mouse"></datalist>
+                </div>
+                <div class="form-group">
+                    <label for="peripheralStatus">Accessories Condition</label>
+                    <select id="peripheralStatus"><option value="Good Condition">Good Condition</option><option value="Need Maintenance">Need Maintenance</option><option value="Not Operational">Not Operational</option></select>
+                </div>
+                <div class="form-group">
+                    <label for="phoneModel">IP Network Voice Terminal</label>
+                    <input type="text" id="phoneModel" list="phone-suggestions" value="Cisco CP-7841 Unified Terminal">
+                    <datalist id="phone-suggestions"><option value="Cisco CP-7841 Unified Terminal"><option value="Avaya J139 Network Phone"><option value="Yealink SIP-T31G Gigabit IP Phone"><option value="None"></datalist>
+                </div>
+            </div>
+
+            <div class="grid-4">
+                <div class="form-group">
+                    <label for="phoneStatus">IP Phone Condition</label>
+                    <select id="phoneStatus"><option value="Good Condition">Good Condition</option><option value="Need Maintenance">Need Maintenance</option><option value="Not Operational">Not Operational</option><option value="N/A">Not Applicable</option></select>
+                </div>
+                <div class="form-group">
+                    <label for="printerModel">Imaging Printer/Copier Cell</label>
+                    <input type="text" id="printerModel" list="printer-suggestions" value="None">
+                    <datalist id="printer-suggestions"><option value="HP LaserJet Pro M404dn Monochrome"><option value="Kyocera ECOSYS M2040dn Workhorse"><option value="Canon imageRUNNER 2206 Copier Center"><option value="None"></datalist>
+                </div>
+                <div class="form-group"><label for="printerSerial">Imaging Engine Serial Registry</label><input type="text" id="printerSerial" value="N/A"></div>
+                <div class="form-group">
+                    <label for="tonerLevel">Toner Level / Status</label>
+                    <select id="tonerLevel"><option value="High (75-100%)">High (75-100%)</option><option value="Medium (25-75%)">Medium (25-75%)</option><option value="Low (<25%)">Low (<25%)</option><option value="Good Condition">Good Condition (General)</option><option value="Need Maintenance">Need Maintenance / Errors</option><option value="Not Operational">Not Operational / Empty</option><option value="N/A">N/A</option></select>
+                </div>
+            </div>
+            
+            <div class="grid-4">
+                <div class="form-group">
+                    <label for="printerStatus">Printer Condition</label>
+                    <select id="printerStatus"><option value="Good Condition">Good Condition</option><option value="Need Maintenance">Need Maintenance</option><option value="Not Operational">Not Operational</option><option value="N/A">N/A</option></select>
+                </div>
+            </div>
+
+            <!-- TRANSACTION CONTROL MATRIX -->
+            <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:15px; border-top: 1px solid var(--border-color); padding-top:15px;">
+                <button type="button" class="btn-add btn-loop" onclick="commitTransactionRow('same_user')">🔄 LOOP MACHINE (Same User)</button>
+                <button type="button" class="btn-add btn-user-loop" onclick="commitTransactionRow('new_user')">👤 LOOP OPERATOR (Same Cell Room)</button>
+                <button type="button" class="btn-add btn-primary" onclick="commitTransactionRow('next_office')">🏢 TRANSMIT & SHIFT OFFICE CELL</button>
+                <button type="button" id="clear-room-btn" class="btn-add btn-clear-room" onclick="breakLockedLayoutContext()">🔓 DISENGAGE LOCKS</button>
+                <button type="button" class="btn-add" style="background:#0284c7; color:#fff; margin-left:auto;" onclick="executeRawDataStreamDownload()">📥 EMIT EXCEL RECORD</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- DATAGRID NODE MATRIX VIEWPORT -->
+    <div class="table-card">
+        <table>
+            <thead>
+                <tr>
+                    <th>Organization</th>
+                    <th>Floor</th>
+                    <th>Office Room</th>
+                    <th>User Name</th>
+                    <th>Hardware Class</th>
+                    <th>Item Model & Specification</th>
+                    <th>Serial Tracker Code</th>
+                    <th>Assigned Condition Status</th>
+                </tr>
+            </thead>
+            <tbody id="inventory-tbody"></tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    // Live Endpoint Router mapping for Microsoft Excel Power Query Hooks [3]
+    (function checkExcelDataPoll() {
+        const queryParams = new URLSearchParams(window.location.search);
+        if (queryParams.get('feed') === 'excel') {
+            const liveDataStore = localStorage.getItem('teleposta_normalized_cache') || '[]';
+            document.body.innerHTML = liveDataStore;
+            document.body.style.whiteSpace = 'pre';
+            document.body.style.fontFamily = 'monospace';
+            document.body.style.background = '#ffffff';
+            document.body.style.color = '#000000';
+            window.stop(); 
+        }
+    })();
+
+    let flatRecordsList = [];
+
+    // Initializes system and verifies theme properties
+    window.onload = function() {
+        const savedTheme = localStorage.getItem('industrial_theme') || 'dark';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+        
+        const cachedTelemetry = localStorage.getItem('teleposta_normalized_cache');
+        if(cachedTelemetry) {
+            flatRecordsList = JSON.parse(cachedTelemetry);
+            refreshDataViewportGrid(flatRecordsList);
+        }
+
+        // Auto-login check to prevent typing the PIN continuously [3]
+        if (sessionStorage.getItem('clearance_passed') === 'true') {
+            document.getElementById('auth-overlay').style.display = 'none';
+        }
+    }
+
+    // Secure Gate verification algorithm [3]
+    function evaluateClearancePIN() {
+        const inputField = document.getElementById('clearanceInput');
+        const typedPin = inputField.value.trim();
+
+        if (typedPin === "1234") {
+            document.getElementById('auth-overlay').style.display = 'none';
+            sessionStorage.setItem('clearance_passed', 'true');
+        } else {
+            inputField.style.borderColor = 'var(--metric-danger)';
+            alert("ACCESS DENIED: Invalid Clearance Token Pin.");
+            inputField.value = '';
+            inputField.focus();
+        }
+    }
+
+    // Catch enter key triggers inside authentication textboxes [3]
+    document.getElementById('clearanceInput').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            evaluateClearancePIN();
+        }
+    });
+
+    function toggleThemeEngine() {
+        const current = document.documentElement.getAttribute('data-theme');
+        const nextTheme = current === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', nextTheme);
+        localStorage.setItem('industrial_theme', nextTheme);
+    }
+
+    function getBadgeClass(status) {
+        if (!status) return 'fail';
+        const s = status.toLowerCase();
+        if (s.includes('good') || s.includes('high') || s.includes('operational')) return 'good';
+        if (s.includes('maintenance') || s.includes('medium') || s.includes('low')) return 'maint';
+        return 'fail';
+    }
+
+    function calculateLiveTelemetryKPIs(dataset) {
+        document.getElementById('dash-total').innerText = dataset.length;
+        let good = 0, maint = 0, fail = 0;
+        dataset.forEach(i => {
+            if(i.condition.toLowerCase().includes('good') || i.condition.toLowerCase().includes('high') || i.condition.toLowerCase().includes('operational')) good++;
+            else if(i.condition.toLowerCase().includes('maintenance') || i.condition.toLowerCase().includes('medium') || i.condition.toLowerCase().includes('low')) maint++;
+            else fail++;
+        });
+        document.getElementById('dash-good').innerText = good;
+        document.getElementById('dash-maint').innerText = maint;
+        document.getElementById('dash-fail').innerText = fail;
+    }
+
+    function refreshDataViewportGrid(dataset) {
+        const tbody = document.getElementById('inventory-tbody');
+        if(!tbody) return;
+        tbody.innerHTML = '';
+        dataset.forEach(item => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td><strong>${item.org}</strong></td>
+                <td>Flr ${item.floor}</td>
+                <td>${item.room}</td>
+                <td><strong>${item.user}</strong></td>
+                <td><span style="font-size:10px; font-weight:bold; color:var(--accent-steel); text-transform:uppercase;">${item.deviceClass}</span></td>
+                <td>${item.modelSpec}</td>
+                <td><code>${item.serialNum}</code></td>
+                <td><span class="badge ${getBadgeClass(item.condition)}">${item.condition}</span></td>
+            `;
+            tbody.appendChild(tr);
+        });
+        calculateLiveTelemetryKPIs(dataset);
+    }
+
+    function commitTransactionRow(resetStrategy) {
+        const form = document.getElementById('asset-form');
+        if (!form.checkValidity()) { form.reportValidity(); return; }
+
+        const org = document.getElementById('org').value;
+        const floor = document.getElementById('floor').value.trim();
+        const room = document.getElementById('room').value.trim();
+        const user = document.getElementById('user').value.trim();
+
+        const newRecords = [];
+
+        // 1. Process Core PC Hardware
+        const pcRecord = {
+            org, floor, room, user,
+            deviceClass: document.getElementById('pcType').value,
+            modelSpec: document.getElementById('pcMakeModel').value + ' [' + document.getElementById('pcHardwareProfile').value + ']',
+            serialNum: document.getElementById('serial').value.trim(),
+            condition: document.getElementById('pcStatus').value
+        };
+        flatRecordsList.push(pcRecord);
+        newRecords.push(pcRecord);
+
+        // 2. Process Monitor
+        const monModel = document.getElementById('monitorModel').value.trim();
+        if (monModel !== 'N/A' && monModel !== '') {
+            const monitorRecord = {
+                org, floor, room, user,
+                deviceClass: 'Monitor Display Panel',
+                modelSpec: monModel,
+                serialNum: document.getElementById('monitorSerial').value.trim() || 'N/A',
+                condition: document.getElementById('pcStatus').value
+            };
+            flatRecordsList.push(monitorRecord);
+            newRecords.push(monitorRecord);
+        }
+
+        // 3. Process Keyboards & Mice Input Arrays
+        const peripheralRecord = {
+            org, floor, room, user,
+            deviceClass: 'Input Peripherals',
+            modelSpec: 'KBD: ' + document.getElementById('kbModel').value + ' / MOUSE: ' + document.getElementById('mouseModel').value,
+            serialNum: 'Qty 1 Workstation Set',
+            condition: document.getElementById('peripheralStatus').value
+        };
+        flatRecordsList.push(peripheralRecord);
+        newRecords.push(peripheralRecord);
+
+        // 4. Process Network Voice Systems
+        const phone = document.getElementById('phoneModel').value.trim();
+        if (phone !== 'None' && phone !== '') {
+            const phoneRecord = {
+                org, floor, room, user,
+                deviceClass: 'IP Communications Endpoint',
+                modelSpec: phone,
+                serialNum: 'LAN Link Interface',
+                condition: document.getElementById('phoneStatus').value
+            };
+            flatRecordsList.push(phoneRecord);
+            newRecords.push(phoneRecord);
+        }
+
+        // 5. Process Imaging Units
+        const printer = document.getElementById('printerModel').value.trim();
+        if (printer !== 'None' && printer !== '') {
+            const printerRecord = {
+                org, floor, room, user,
+                deviceClass: 'Shared Imaging Printer',
+                modelSpec: printer + ' (Toner State: ' + document.getElementById('tonerLevel').value + ')',
+                serialNum: document.getElementById('printerSerial').value.trim() || 'N/A',
+                condition: document.getElementById('printerStatus').value
+            };
+            flatRecordsList.push(printerRecord);
+            newRecords.push(printerRecord);
+        }
+
+        localStorage.setItem('teleposta_normalized_cache', JSON.stringify(flatRecordsList));
+        refreshDataViewportGrid(flatRecordsList);
+        saveRecordsToServer(newRecords);
+
+        if (resetStrategy === 'same_user') {
+            engageContextLocks(['org', 'floor', 'room', 'user']);
+            clearChassisSerialInputs();
+        } else if (resetStrategy === 'new_user') {
+            engageContextLocks(['org', 'floor', 'room']);
+            document.getElementById('user').readOnly = false; document.getElementById('user').disabled = false;
+            document.getElementById('user').value = '';
+            clearChassisSerialInputs();
+            document.getElementById('user').focus();
+        } else {
+            breakLockedLayoutContext();
+            form.reset();
+            document.getElementById('serial').value = '';
+            document.getElementById('monitorSerial').value = '';
+            document.getElementById('printerSerial').value = '';
+            document.getElementById('org').focus();
+        }
+    }
+
+    function engageContextLocks(elements) {
+        document.getElementById('room-lock-notice').style.display = 'block';
+        document.getElementById('clear-room-btn').style.display = 'inline-block';
+        elements.forEach(id => {
+            const el = document.getElementById(id);
+            if(el.tagName === 'SELECT') el.disabled = true;
+            else el.readOnly = true;
+        });
+    }
+
+    function clearChassisSerialInputs() {
+        document.getElementById('serial').value = '';
+        document.getElementById('monitorSerial').value = '';
+        document.getElementById('printerSerial').value = '';
+        document.getElementById('serial').focus();
+    }
+
+    function breakLockedLayoutContext() {
+        ['org', 'floor', 'room', 'user'].forEach(id => {
+            const el = document.getElementById(id);
+            if(el.tagName === 'SELECT') el.disabled = false;
+            else el.readOnly = false;
+        });
+        document.getElementById('room-lock-notice').style.display = 'none';
+        document.getElementById('clear-room-btn').style.display = 'none';
+    }
+
+    function wipeSystemCache() {
+        if(confirm("CRITICAL WARNING: This completely wipes out the system memory cache. Proceed?")) {
+            localStorage.removeItem('teleposta_normalized_cache');
+            flatRecordsList = [];
+            refreshDataViewportGrid(flatRecordsList);
+            breakLockedLayoutContext();
+            document.getElementById('asset-form').reset();
+        }
+    }
+
+    async function saveRecordsToServer(records) {
+        if (!records || records.length === 0) return;
+        const payload = Array.isArray(records) ? { records } : records;
+
+        try {
+            const response = await fetch('/save_record', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            if (!response.ok) {
+                const errorText = await response.text();
+                console.warn('Failed to save records to server:', errorText);
+            }
+        } catch (err) {
+            console.warn('Unable to reach save server:', err);
+        }
+    }
+
+    function executeRawDataStreamDownload() {
+        if (!flatRecordsList.length) {
+            alert('No records available to export. Add at least one record first.');
+            return;
+        }
+
+        const headers = [
+            'Organization', 'Floor', 'Office Room', 'User Name',
+            'Device Class', 'Model/Specification', 'Serial Tracker Code',
+            'Condition', 'Monitor Serial', 'Peripheral Details',
+            'Phone Model', 'Phone Status', 'Printer Model', 'Printer Serial', 'Toner Level'
+        ];
+
+        const rows = flatRecordsList.map(item => [
+            item.org || '', item.floor || '', item.room || '', item.user || '',
+            item.deviceClass || '', item.modelSpec || '', item.serialNum || '',
+            item.condition || '', item.monitorSerial || '', item.peripheralDetails || '',
+            item.phoneModel || '', item.phoneStatus || '', item.printerModel || '',
+            item.printerSerial || '', item.tonerLevel || ''
+        ]);
+
+        const csvContent = [headers, ...rows]
+            .map(row => row.map(field => '"' + String(field).replace(/"/g, '""') + '"').join(','))
+            .join('\r\n');
+
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'inventory-export.csv';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+    }
+</script>
+</body>
+</html>
+
